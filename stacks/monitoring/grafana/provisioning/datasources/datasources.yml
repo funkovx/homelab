@@ -46,3 +46,15 @@ datasources:
         enabled: true
       lokiSearch:
         datasourceUid: loki
+
+  - name: Prometheus + SQLite
+    uid: archive-auto
+    type: prometheus
+    access: proxy
+    url: http://archive-reader:9091
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s
+      prometheusType: Prometheus
+      prometheusVersion: 3.15.0

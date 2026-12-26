@@ -20,7 +20,7 @@ ingester:
 
 compactor:
   compaction:
-    block_retention: 168h # 7 days
+    block_retention: 24h
 
 # Turns spans into Prometheus metrics: request rate, errors and latency per
 # service (span-metrics) and who calls whom (service-graphs).

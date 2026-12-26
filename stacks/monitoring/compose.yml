@@ -1,4 +1,4 @@
-# Monitoring for the whole lab. Runs in its own LXC (monitoring, 192.168.10.14).
+# Monitoring for the whole lab. Runs in its own LXC (monitoring, 10.10.10.14).
 #
 #   Prometheus        :9090  metrics and alert rules
 #   Grafana           :3000  dashboards for metrics, probes and logs
@@ -10,14 +10,22 @@
 # node-exporter and Alloy run on the guests themselves (see ansible/).
 name: monitoring
 
+x-logs: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   prometheus:
+    logging: *logs
     image: prom/prometheus:v3.15.0
-    restart: unless-stopped
+    restart: always
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
-      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=2GB
       - --web.enable-remote-write-receiver # Tempo writes span metrics here
       - --enable-feature=exemplar-storage # links from graphs to traces
     ports:
@@ -27,9 +35,25 @@ services:
       - prometheus-data:/prometheus
     mem_limit: 512m
 
-  grafana:
-    image: grafana/grafana-oss:13.0.2
+  archive-reader:
+    # Reuse the exporter image's Python runtime and standard-library sqlite3.
+    image: prompve/prometheus-pve-exporter:3.10.1
+    entrypoint: ["python3", "-B", "/app/bridge.py"]
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+    logging: *logs
+    mem_limit: 128m
+    volumes:
+      - ./archive:/app:ro
+      - /var/lib/monitoring-archive:/data:ro
+
+  grafana:
+    logging: *logs
+    image: grafana/grafana-oss:13.0.2
+    restart: always
     ports:
       - "3000:3000"
     environment:
@@ -47,8 +71,9 @@ services:
     mem_limit: 256m
 
   loki:
+    logging: *logs
     image: grafana/loki:3.7.8
-    restart: unless-stopped
+    restart: always
     command: -config.file=/etc/loki/config.yml
     ports:
       - "3100:3100"
@@ -60,6 +85,7 @@ services:
   # Tempo runs as UID 10001; this one-shot container fixes volume ownership
   # (the Tempo image has no shell or coreutils, so busybox does the chown)
   tempo-init:
+    logging: *logs
     image: busybox:1.37
     user: root
     command: [chown, "-R", "10001:10001", /var/tempo]
@@ -67,8 +93,9 @@ services:
       - tempo-data:/var/tempo
 
   tempo:
+    logging: *logs
     image: grafana/tempo:2.10.8
-    restart: unless-stopped
+    restart: always
     command: -config.file=/etc/tempo/config.yml
     ports:
       - "3200:3200"
@@ -80,11 +107,12 @@ services:
     depends_on:
       tempo-init:
         condition: service_completed_successfully
-    mem_limit: 384m
+    mem_limit: 512m
 
   pve-exporter:
+    logging: *logs
     image: prompve/prometheus-pve-exporter:3.10.1
-    restart: unless-stopped
+    restart: always
     environment:
       PVE_USER: ${PVE_USER:-prometheus@pve}
       PVE_TOKEN_NAME: ${PVE_TOKEN_NAME:-monitoring}
@@ -93,8 +121,9 @@ services:
     mem_limit: 128m
 
   blackbox:
+    logging: *logs
     image: prom/blackbox-exporter:v0.29.0
-    restart: unless-stopped
+    restart: always
     command: --config.file=/etc/blackbox/blackbox.yml
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
