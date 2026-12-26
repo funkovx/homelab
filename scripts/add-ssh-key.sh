@@ -3,12 +3,12 @@
 # the Proxmox host, so it works when the guests do not know the key yet.
 #
 #   scripts/add-ssh-key.sh 101 103 104 105 106
-#   KEY=~/.ssh/other.pub PVE=root@192.168.10.2 scripts/add-ssh-key.sh 101
+#   KEY=~/.ssh/other.pub PVE=root@10.10.10.2 scripts/add-ssh-key.sh 101
 #
 # Safe to run again: a key that is already there is not added twice.
 set -euo pipefail
 
-PVE=${PVE:-root@192.168.10.2}
+PVE=${PVE:-root@10.10.10.2}
 KEY=${KEY:-$HOME/.ssh/id_ed25519.pub}
 
 if [ $# -eq 0 ]; then

@@ -30,7 +30,7 @@ pveam download data debian-12-standard_<version>_amd64.tar.zst   # pveam availab
 pct create 114 data:vztmpl/debian-12-standard_<version>_amd64.tar.zst \
   --hostname jellyfin --cores 2 --memory 1536 --swap 1024 \
   --rootfs local-lvm:16 --unprivileged 1 --features nesting=1,keyctl=1 \
-  --net0 name=eth0,bridge=vmbr0,firewall=1,ip=192.168.10.15/24,gw=192.168.10.1 \
+  --net0 name=eth0,bridge=vmbr0,firewall=1,ip=10.10.10.15/24,gw=10.10.10.1 \
   --mp0 /mnt/pve/data/media,mp=/mnt/media,ro=1 \
   --onboot 1 --ssh-public-keys ~/.ssh/authorized_keys
 pct start 114
@@ -54,7 +54,7 @@ From `ansible/`, with `jellyfin` in the inventory:
 ansible-playbook playbooks/site.yml --limit jellyfin
 ```
 
-Open http://192.168.10.15:8096, create the admin user and add the libraries:
+Open http://10.10.10.15:8096, create the admin user and add the libraries:
 
 | Library | Content type | Folder |
 | --- | --- | --- |

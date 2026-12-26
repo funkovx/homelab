@@ -16,7 +16,7 @@ My self-hosted infrastructure on a single mini PC (Ryzen 5 PRO 2400GE, 10 GB RAM
 flowchart LR
     devices([My devices]) -->|Tailscale| ts
 
-    subgraph pve[Proxmox VE mini PC · 192.168.10.0/24]
+    subgraph pve[Proxmox VE mini PC · 10.10.10.0/24]
         ts[tailscale-router<br/>subnet router + exit node]
         pihole[pihole<br/>Pi-hole + unbound]
         nav[navidrome]
@@ -32,7 +32,7 @@ flowchart LR
     disk -. bind mounts .-> immich & nav & smb & jelly
 ```
 
-The home network sits behind CGNAT and nothing is published to the internet. My devices join the tailnet, and the `tailscale-router` LXC advertises the whole 192.168.10.0/24, so every service is reached at its LAN address from anywhere.
+The home network sits behind CGNAT and nothing is published to the internet. My devices join the tailnet, and the `tailscale-router` LXC advertises the whole 10.10.10.0/24, so every service is reached at its LAN address from anywhere.
 
 ## What runs where
 
@@ -43,7 +43,7 @@ The home network sits behind CGNAT and nothing is published to the internet. My 
 | 102 | VM | portainer-vm | 2 vCPU · 4 GB | Old Immich VM, shut down, kept for a rollback until early November |
 | 103 | LXC | smb | 2 vCPU · 1 GB | Samba shares and File Browser on the data disk |
 | 104 | LXC | navidrome | 1 vCPU · 512 MB | Navidrome music server |
-| 105 | LXC | npm | 1 vCPU · 1 GB | Nginx Proxy Manager, shut down: nothing is published through it any more |
+| 105 | LXC | npm | 1 vCPU · 1 GB | Nginx Proxy Manager, internal HTTPS and service routing |
 | 106 | LXC | pihole | 1 vCPU · 512 MB | Pi-hole with unbound as a recursive resolver |
 | 107 | LXC | minecraft | 4 vCPU · 5.5 GB | Minecraft server, usually stopped; rootfs on the HDD |
 | 109 | VM | astra | 2 vCPU · 4 GB | Astra Linux VM |
