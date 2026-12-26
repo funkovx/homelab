@@ -1,0 +1,16 @@
+# Nginx Proxy Manager: TLS termination and subdomain routing.
+# Runs in LXC 105 on the home network.
+name: npm
+
+services:
+  app:
+    image: jc21/nginx-proxy-manager:2.15.1
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81" # admin UI, reachable from the LAN only (not forwarded by the VPS)
+      - "4533:4533" # stream to Navidrome
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
