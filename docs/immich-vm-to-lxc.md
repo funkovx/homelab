@@ -1,6 +1,6 @@
 # Moving Immich from a VM to an LXC
 
-> **Done on 2026-10-21.** Immich runs in LXC 113 (192.168.10.13). VM 102 is shut down and kept for a rollback until early November. The database came from Immich's own nightly backup instead of a fresh dump, see [Restoring from the nightly backup](#restoring-from-the-nightly-backup).
+> **Done on 2026-10-21.** Immich runs in LXC 113 (10.10.10.13). VM 102 is shut down and kept for a rollback until early November. The database came from Immich's own nightly backup instead of a fresh dump, see [Restoring from the nightly backup](#restoring-from-the-nightly-backup).
 
 Immich used to run in a 4 GB Ubuntu VM next to Portainer and an old Beszel hub. On a mini PC with 10 GB of RAM a whole guest OS for a few containers is expensive, so it moved into an unprivileged LXC. The photo library never moves: it already lives on the host data disk (`/mnt/pve/data/immich`), the VM saw it over VirtIO-FS and the LXC sees it as a bind mount. Only the database is carried over.
 
@@ -33,7 +33,7 @@ pveam download data debian-12-standard_<version>_amd64.tar.zst
 pct create 113 data:vztmpl/debian-12-standard_<version>_amd64.tar.zst \
   --hostname immich --cores 4 --memory 4096 --swap 1024 \
   --rootfs local-lvm:16 --unprivileged 1 --features nesting=1,keyctl=1 \
-  --net0 name=eth0,bridge=vmbr0,firewall=1,ip=192.168.10.13/24,gw=192.168.10.1 \
+  --net0 name=eth0,bridge=vmbr0,firewall=1,ip=10.10.10.13/24,gw=10.10.10.1 \
   --mp0 /mnt/pve/data/immich,mp=/mnt/immich \
   --onboot 1 --ssh-public-keys ~/.ssh/authorized_keys
 pct start 113
@@ -108,7 +108,7 @@ docker compose -f compose.yml -f compose.vaapi.yml up -d
 
 ## 4. Point traffic at the new address
 
-- **Clients:** devices reach Immich over Tailscale, so change the server URL in the mobile apps to `http://192.168.10.13:2283`.
+- **Clients:** devices reach Immich over Tailscale, so change the server URL in the mobile apps to `http://10.10.10.13:2283`.
 - **Glance and Prometheus:** done in this repository (`stacks/glance/glance.yml`, `stacks/monitoring/prometheus/prometheus.yml`).
 
 ## 5. Check

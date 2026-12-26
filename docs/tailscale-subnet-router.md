@@ -101,10 +101,10 @@ rm -rf /var/run/tailscale/tailscaled.sock
 
 ### Configure as Exit Node with Local Network Routes
 
-Replace `192.168.10.0/24` with your actual local network subnet:
+Replace `10.10.10.0/24` with your actual local network subnet:
 
 ```bash
-tailscale up --advertise-routes=192.168.10.0/24 --advertise-exit-node --reset
+tailscale up --advertise-routes=10.10.10.0/24 --advertise-exit-node --reset
 ```
 
 After that, click on exit-node checkbox in tailscale admin panel and enable subnet.

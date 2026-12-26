@@ -1,0 +1,15 @@
+groups:
+  - name: network-dns
+    rules:
+      - alert: RouterTelemetryMissing
+        expr: homelab_router_up == 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: 'No fresh MikroTik telemetry for more than 3 minutes'
+      - alert: AdGuardMetricsUnavailable
+        expr: homelab_adguard_up == 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: 'AdGuard API or query-log collection is failing'

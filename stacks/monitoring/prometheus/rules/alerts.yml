@@ -67,3 +67,46 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "Root disk of {{ $labels.id }} is over 90% full"
+
+  - name: monitoring-storage
+    rules:
+      - alert: PrometheusStorageError
+        expr: |
+          increase(prometheus_tsdb_checkpoint_creations_failed_total[15m]) > 0 or
+          increase(prometheus_tsdb_compactions_failed_total[15m]) > 0 or
+          increase(prometheus_tsdb_wal_truncations_failed_total[15m]) > 0 or
+          increase(prometheus_tsdb_wal_writes_failed_total[15m]) > 0 or
+          prometheus_tsdb_wal_corruptions_total > 0 or
+          prometheus_tsdb_mmap_chunk_corruptions_total > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Prometheus reports storage errors or a corrupted WAL"
+      - alert: PrometheusWalGrowing
+        expr: prometheus_tsdb_wal_storage_size_bytes > 1073741824 or time() - prometheus_tsdb_head_min_time_seconds > 18000
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Prometheus WAL is over 1 GiB or the head block is not being compacted"
+      - alert: MonitoringDiskLow
+        expr: |
+          node_filesystem_avail_bytes{host="monitoring",mountpoint="/"}
+            / node_filesystem_size_bytes{host="monitoring",mountpoint="/"} < 0.30 or
+          pve_disk_usage_bytes{id="lxc/112"} / pve_disk_size_bytes > 0.7
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "The monitoring guest has less than 30% of its disk free"
+      - alert: MonitoringArchiveStale
+        expr: time() - homelab_archive_success_seconds > 1200 or absent(homelab_archive_success_seconds)
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "The monitoring archive has not been updated for over 20 minutes"
+      - alert: PrometheusCheckpointMissing
+        expr: |
+          increase(prometheus_tsdb_checkpoint_creations_total[12h]) == 0
+            and on(instance, job) (time() - process_start_time_seconds > 43200)
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Prometheus has not created a WAL checkpoint for 12 hours"

@@ -32,7 +32,7 @@
       "type": "stat",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -44,9 +44,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(probe_success)",
+          "expr": "sum(probe_success) # archive:homelab_overview_2_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -71,7 +71,7 @@
       "type": "stat",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 4,
@@ -83,9 +83,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "count(probe_success == 0) or vector(0)",
+          "expr": "count(probe_success == 0) or vector(0) # archive:homelab_overview_3_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -124,7 +124,7 @@
       "type": "stat",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 8,
@@ -136,9 +136,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(pve_up{id=~\"(lxc|qemu)/.*\"})",
+          "expr": "sum(pve_up{id=~\"(lxc|qemu)/.*\"}) # archive:homelab_overview_4_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -163,7 +163,7 @@
       "type": "gauge",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 12,
@@ -175,9 +175,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "100 - avg(rate(node_cpu_seconds_total{host=\"proxmox\",mode=\"idle\"}[5m])) * 100",
+          "expr": "100 - avg(rate(node_cpu_seconds_total{host=\"proxmox\",mode=\"idle\"}[5m])) * 100 # archive:homelab_overview_5_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -214,7 +214,7 @@
       "type": "gauge",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 16,
@@ -226,9 +226,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "(1 - node_memory_MemAvailable_bytes{host=\"proxmox\"} / node_memory_MemTotal_bytes{host=\"proxmox\"}) * 100",
+          "expr": "(1 - node_memory_MemAvailable_bytes{host=\"proxmox\"} / node_memory_MemTotal_bytes{host=\"proxmox\"}) * 100 # archive:homelab_overview_6_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -265,7 +265,7 @@
       "type": "stat",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 20,
@@ -277,9 +277,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0) # archive:homelab_overview_7_A:${__range_s}",
           "refId": "A"
         }
       ],
@@ -331,7 +331,7 @@
       "type": "stat",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -343,9 +343,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "probe_success",
+          "expr": "probe_success # archive:homelab_overview_9_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
@@ -400,7 +400,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -412,16 +412,19 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "probe_duration_seconds",
+          "expr": "probe_duration_seconds # archive:homelab_overview_11_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -458,7 +461,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -470,16 +473,19 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "pve_cpu_usage_ratio{id=~\"(lxc|qemu)/.*\"} * on(id) group_left(name) pve_guest_info",
+          "expr": "pve_cpu_usage_ratio{id=~\"(lxc|qemu)/.*\"} * on(id) group_left(name) pve_guest_info # archive:homelab_overview_13_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{name}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -503,7 +509,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 12,
@@ -515,16 +521,19 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "pve_memory_usage_bytes{id=~\"(lxc|qemu)/.*\"} * on(id) group_left(name) pve_guest_info",
+          "expr": "pve_memory_usage_bytes{id=~\"(lxc|qemu)/.*\"} * on(id) group_left(name) pve_guest_info # archive:homelab_overview_14_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{name}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -548,7 +557,7 @@
       "type": "bargauge",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -560,9 +569,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "pve_memory_usage_bytes{id=~\"(lxc|qemu)/.*\"} / pve_memory_size_bytes * on(id) group_left(name) pve_guest_info",
+          "expr": "pve_memory_usage_bytes{id=~\"(lxc|qemu)/.*\"} / pve_memory_size_bytes * on(id) group_left(name) pve_guest_info # archive:homelab_overview_15_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{name}}"
         }
@@ -608,7 +617,7 @@
       "type": "bargauge",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 12,
@@ -620,9 +629,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "pve_disk_usage_bytes{id=~\"lxc/.*\"} / pve_disk_size_bytes * on(id) group_left(name) pve_guest_info",
+          "expr": "pve_disk_usage_bytes{id=~\"lxc/.*\"} / pve_disk_size_bytes * on(id) group_left(name) pve_guest_info # archive:homelab_overview_16_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{name}}"
         }
@@ -681,7 +690,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -693,16 +702,19 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "100 - avg(rate(node_cpu_seconds_total{host=\"proxmox\",mode=\"idle\"}[5m])) * 100",
+          "expr": "100 - avg(rate(node_cpu_seconds_total{host=\"proxmox\",mode=\"idle\"}[5m])) * 100 # archive:homelab_overview_18_A:${__range_s}",
           "refId": "A",
           "legendFormat": "cpu"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -726,7 +738,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 8,
@@ -738,25 +750,28 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "node_memory_MemTotal_bytes{host=\"proxmox\"} - node_memory_MemAvailable_bytes{host=\"proxmox\"}",
+          "expr": "node_memory_MemTotal_bytes{host=\"proxmox\"} - node_memory_MemAvailable_bytes{host=\"proxmox\"} # archive:homelab_overview_19_A:${__range_s}",
           "refId": "A",
           "legendFormat": "used"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "node_memory_SwapTotal_bytes{host=\"proxmox\"} - node_memory_SwapFree_bytes{host=\"proxmox\"}",
+          "expr": "node_memory_SwapTotal_bytes{host=\"proxmox\"} - node_memory_SwapFree_bytes{host=\"proxmox\"} # archive:homelab_overview_19_B:${__range_s}",
           "refId": "B",
           "legendFormat": "swap"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -780,7 +795,7 @@
       "type": "bargauge",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 16,
@@ -792,9 +807,9 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "1 - node_filesystem_avail_bytes{host=\"proxmox\",fstype!~\"tmpfs|overlay|squashfs|ramfs\"} / node_filesystem_size_bytes{host=\"proxmox\",fstype!~\"tmpfs|overlay|squashfs|ramfs\"}",
+          "expr": "1 - node_filesystem_avail_bytes{host=\"proxmox\",fstype!~\"tmpfs|overlay|squashfs|ramfs\"} / node_filesystem_size_bytes{host=\"proxmox\",fstype!~\"tmpfs|overlay|squashfs|ramfs\"} # archive:homelab_overview_20_A:${__range_s}",
           "refId": "A",
           "legendFormat": "{{mountpoint}}"
         }
@@ -840,7 +855,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -852,25 +867,28 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "rate(node_network_receive_bytes_total{host=\"proxmox\",device=\"vmbr0\"}[5m])",
+          "expr": "rate(node_network_receive_bytes_total{host=\"proxmox\",device=\"vmbr0\"}[5m]) # archive:homelab_overview_21_A:${__range_s}",
           "refId": "A",
           "legendFormat": "in"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "rate(node_network_transmit_bytes_total{host=\"proxmox\",device=\"vmbr0\"}[5m])",
+          "expr": "rate(node_network_transmit_bytes_total{host=\"proxmox\",device=\"vmbr0\"}[5m]) # archive:homelab_overview_21_B:${__range_s}",
           "refId": "B",
           "legendFormat": "out"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "Bps"
+          "unit": "Bps",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -894,7 +912,7 @@
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 12,
@@ -906,25 +924,28 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(rate(node_disk_read_bytes_total{host=\"proxmox\"}[5m]))",
+          "expr": "sum(rate(node_disk_read_bytes_total{host=\"proxmox\"}[5m])) # archive:homelab_overview_22_A:${__range_s}",
           "refId": "A",
           "legendFormat": "read"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(rate(node_disk_written_bytes_total{host=\"proxmox\"}[5m]))",
+          "expr": "sum(rate(node_disk_written_bytes_total{host=\"proxmox\"}[5m])) # archive:homelab_overview_22_B:${__range_s}",
           "refId": "B",
           "legendFormat": "write"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "Bps"
+          "unit": "Bps",
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": []
       },
@@ -948,5 +969,6 @@
   },
   "annotations": {
     "list": []
-  }
+  },
+  "version": 1
 }

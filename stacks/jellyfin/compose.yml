@@ -1,4 +1,4 @@
-# Jellyfin media server. Runs in the jellyfin LXC (192.168.10.15).
+# Jellyfin media server. Runs in the jellyfin LXC (10.10.10.15).
 # Config, metadata and the transcode cache live next to this file on the LXC
 # rootfs (SSD). Films and series stay on the host data disk (HDD) and are
 # bind-mounted into the LXC at /mnt/media (see docs/jellyfin.md), read-only.
@@ -22,4 +22,4 @@ services:
       - "api.themoviedb.org:${TMDB_API_IP:-127.0.0.1}"
       - "image.tmdb.org:${TMDB_IMAGE_IP:-127.0.0.1}"
       - "www.themoviedb.org:${TMDB_WWW_IP:-127.0.0.1}"
-    restart: unless-stopped
+    restart: always

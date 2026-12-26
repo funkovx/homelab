@@ -1,0 +1,19 @@
+---
+- name: Configure telemetry for the existing schedule parser
+  hosts: vps
+  gather_facts: false
+  tasks:
+    - name: Set the schedule parser OTLP endpoint
+      ansible.builtin.lineinfile:
+        path: /etc/systemd/system/schedule-parser.service.d/otel.conf
+        regexp: '^Environment=OTEL_EXPORTER_OTLP_ENDPOINT='
+        line: "Environment=OTEL_EXPORTER_OTLP_ENDPOINT={{ otel_endpoint }}"
+        backup: true
+      notify: Restart schedule parser
+
+  handlers:
+    - name: Restart schedule parser
+      ansible.builtin.systemd_service:
+        name: schedule-parser
+        daemon_reload: true
+        state: restarted

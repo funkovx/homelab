@@ -15,6 +15,9 @@
   roles:
     - alloy
 
+- name: Configure VPS application telemetry
+  ansible.builtin.import_playbook: vps-telemetry.yml
+
 - name: Deploy stacks
   ansible.builtin.import_playbook: deploy-stacks.yml
 
@@ -44,3 +47,6 @@
       ansible.builtin.systemd_service:
         name: tmdb-hosts.service
         state: started
+
+- name: Apply hardware conditions
+  ansible.builtin.import_playbook: hardware.yml

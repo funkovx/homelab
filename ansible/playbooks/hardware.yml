@@ -1,0 +1,22 @@
+---
+- name: Start hardware services only where devices are available
+  hosts: proxmox:lxc
+  gather_facts: false
+  tasks:
+    - name: Check hardware units
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+      loop:
+        - {unit: openipmi, path: /etc/init.d/openipmi, condition: "ConditionPathExistsGlob=/dev/ipmi*"}
+        - {unit: nvmf-autoconnect, path: /lib/systemd/system/nvmf-autoconnect.service, condition: "ConditionVirtualization=!container"}
+      register: hardware_units
+
+    - name: Install systemd unit conditions
+      ansible.builtin.include_tasks: tasks/hardware-unit.yml
+      loop: "{{ hardware_units.results }}"
+      loop_control:
+        loop_var: hw
+        label: "{{ hw.item.unit }}"
+      when:
+        - hw.stat.exists
+        - hw.item.unit == 'openipmi' or inventory_hostname in groups['lxc']

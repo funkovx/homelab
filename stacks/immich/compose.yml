@@ -1,11 +1,18 @@
-# Immich photo backup. Runs in the immich LXC (192.168.10.13).
+# Immich photo backup, for the immich LXC (10.10.10.13).
 # The photo library stays on the host data disk and is bind-mounted into the LXC.
 # It is mounted at /usr/src/app/upload because the database stores absolute
 # paths from the original install; changing the path would break them.
 name: immich
 
+x-logs: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   immich-server:
+    logging: *logs
     container_name: immich_server
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     volumes:
@@ -17,28 +24,31 @@ services:
     depends_on:
       - redis
       - database
-    restart: unless-stopped
+    restart: always
     healthcheck:
       disable: false
 
   immich-machine-learning:
+    logging: *logs
     container_name: immich_machine_learning
     image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
     volumes:
       - model-cache:/cache
     env_file: .env
-    restart: unless-stopped
+    restart: always
     healthcheck:
       disable: false
 
   redis:
+    logging: *logs
     container_name: immich_redis
     image: docker.io/valkey/valkey:9
     healthcheck:
       test: redis-cli ping || exit 1
-    restart: unless-stopped
+    restart: always
 
   database:
+    logging: *logs
     container_name: immich_postgres
     image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
     environment:
@@ -49,7 +59,9 @@ services:
     volumes:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
-    restart: unless-stopped
+    ulimits:
+      core: 0
+    restart: always
 
 volumes:
   model-cache:

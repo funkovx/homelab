@@ -1335,7 +1335,7 @@
       "title": "Latency",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 0,
@@ -1347,27 +1347,27 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))) # archive:schedule_parser_22_A:${__range_s}",
           "refId": "A",
           "legendFormat": "p50 response"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))) # archive:schedule_parser_22_B:${__range_s}",
           "refId": "B",
           "legendFormat": "p95 response"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__rate_interval]))) # archive:schedule_parser_22_C:${__range_s}",
           "refId": "C",
           "legendFormat": "p95 call to the college site"
         }
@@ -1377,7 +1377,8 @@
           "unit": "s",
           "custom": {
             "fillOpacity": 10,
-            "lineWidth": 2
+            "lineWidth": 2,
+            "spanNulls": false
           }
         },
         "overrides": []
@@ -1399,7 +1400,7 @@
       "title": "Cache hits vs fetches",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "archive-auto"
       },
       "gridPos": {
         "x": 12,
@@ -1411,18 +1412,18 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__interval])) - (sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__interval])) or vector(0))",
+          "expr": "sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_SERVER\"}[$__interval])) - (sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__interval])) or vector(0)) # archive:schedule_parser_23_A:${__range_s}",
           "refId": "A",
           "legendFormat": "served from cache (approx.)"
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "archive-auto"
           },
-          "expr": "sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__interval])) or vector(0)",
+          "expr": "sum(increase(traces_spanmetrics_calls_total{service=\"schedule-parser\",span_kind=\"SPAN_KIND_CLIENT\"}[$__interval])) or vector(0) # archive:schedule_parser_23_B:${__range_s}",
           "refId": "B",
           "legendFormat": "calls to the college site"
         }
@@ -1435,7 +1436,8 @@
             "stacking": {
               "mode": "normal"
             },
-            "lineWidth": 0
+            "lineWidth": 0,
+            "spanNulls": false
           }
         },
         "overrides": []
@@ -1544,5 +1546,6 @@
   },
   "annotations": {
     "list": []
-  }
+  },
+  "version": 1
 }

@@ -1,0 +1,14 @@
+[Unit]
+Description=Archive WAN counters and selected Prometheus metrics
+After=network-online.target docker.service homelab-metrics.service
+[Service]
+Type=oneshot
+StateDirectory=monitoring-archive
+StateDirectoryMode=0700
+ExecStartPre=/bin/sh /opt/homelab/monitoring/archive/guard.sh
+ExecStart=/usr/bin/python3 /opt/homelab/monitoring/archive/archive.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/prometheus/node-exporter
+PrivateTmp=yes
+MemoryMax=160M

@@ -15,30 +15,30 @@ pages:
             cache: 1m
             sites:
               - title: Proxmox VE
-                url: https://192.168.10.2:8006
+                url: https://10.10.10.2:8006
                 icon: si:proxmox
                 allow-insecure: true # self-signed certificate
               - title: Immich
-                url: http://192.168.10.13:2283
+                url: http://10.10.10.13:2283
                 icon: si:immich
               - title: Navidrome
-                url: http://192.168.10.7:4533
+                url: http://10.10.10.7:4533
                 icon: si:musicbrainz
               - title: Jellyfin
-                url: http://192.168.10.15:8096
+                url: http://10.10.10.15:8096
                 icon: si:jellyfin
               - title: File Browser
-                url: http://192.168.10.6:8080
+                url: http://10.10.10.6:8080
                 icon: mdi:folder
               - title: Pi-hole
-                url: https://192.168.10.11/admin/
+                url: https://10.10.10.11/admin/
                 icon: si:pi-hole
                 allow-insecure: true
               - title: Grafana
-                url: http://192.168.10.14:3000
+                url: http://10.10.10.14:3000
                 icon: si:grafana
               - title: Beszel
-                url: http://192.168.10.14:8090
+                url: http://10.10.10.14:8090
                 icon: si:speedtest
 
       - size: small

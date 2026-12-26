@@ -1,0 +1,124 @@
+---
+- name: Check reachability and disk space before maintenance
+  hosts: proxmox:lxc:external
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require 768 MiB of free space on the root filesystem
+      ansible.builtin.shell: |
+        set -euo pipefail
+        free=$(df -Pk / | awk 'NR==2 {print $4}')
+        echo "$free KiB free"
+        test "$free" -ge 786432
+      args:
+        executable: /bin/bash
+      check_mode: false
+      changed_when: false
+
+    - name: Check thin pool and the AdGuard guest managed through Proxmox
+      ansible.builtin.shell: |
+        set -euo pipefail
+        LC_ALL=C lvs --noheadings -o data_percent,metadata_percent pve/data |
+          awk 'NF==2 && $1<90 && $2<80 {ok=1} END{exit !ok}'
+        pct exec 115 -- systemctl is-active AdGuardHome
+        pct exec 115 -- df -Pk / | awk 'NR==2 && $4>=786432 {ok=1} END{exit !ok}'
+      args:
+        executable: /bin/bash
+      check_mode: false
+      changed_when: false
+      when: inventory_hostname == 'pve'
+
+    - name: Check the active Compose projects
+      ansible.builtin.command: docker compose config --quiet
+      args:
+        chdir: "/opt/homelab/{{ item }}"
+      loop: "{{ compose_projects | default([]) }}"
+      check_mode: false
+      changed_when: false
+
+- name: Upgrade installed Debian packages without removals or automatic reboots
+  hosts: proxmox:lxc:external
+  gather_facts: false
+  serial: "{{ 6 if ansible_check_mode else 1 }}"
+  any_errors_fatal: true
+  tasks:
+    - name: Update package indexes
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 1800
+        lock_timeout: 120
+      when: not ansible_check_mode
+
+    # The apt module has no --no-remove
+    - name: Apply safe upgrades or simulate using the existing package index # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: >-
+          apt-get {{ '--simulate' if ansible_check_mode else '-y' }}
+          -o DPkg::Lock::Timeout=120 -o Dpkg::Options::=--force-confold
+          --no-remove upgrade
+      environment:
+        LC_ALL: C
+        DEBIAN_FRONTEND: noninteractive
+      register: apt_result
+      changed_when: "apt_result.stdout is regex('(?m)^[1-9][0-9]* upgraded,')"
+      check_mode: false
+
+    - name: Update AdGuard guest packages via pct
+      ansible.builtin.shell: |
+        set -eu
+        {% if not ansible_check_mode %}
+        pct exec 115 -- apt-get update
+        {% endif %}
+        pct exec 115 -- env LC_ALL=C DEBIAN_FRONTEND=noninteractive \
+          apt-get {{ '--simulate' if ansible_check_mode else '-y' }} \
+          --no-remove -o Dpkg::Options::=--force-confold upgrade
+        pct exec 115 -- systemctl is-active AdGuardHome
+      register: dns_update
+      changed_when: "dns_update.stdout is regex('(?m)^[1-9][0-9]* upgraded,')"
+      check_mode: false
+      when: inventory_hostname == 'pve'
+
+    - name: Check for a pending reboot
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot
+
+    - name: Report a pending reboot
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} requires a manual reboot"
+      when: reboot.stat.exists
+
+- name: Deploy local Compose definitions and refresh the configured image tags
+  ansible.builtin.import_playbook: deploy-stacks.yml
+  vars:
+    stack_pull: "{{ 'never' if ansible_check_mode else 'always' }}"
+
+- name: Verify the home services
+  hosts: pve
+  gather_facts: false
+  tasks:
+    - name: Check local endpoints
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        status_code: [200, 301, 302]
+        follow_redirects: none
+        timeout: 8
+      loop:
+        - http://10.10.10.3:8080/
+        - http://10.10.10.6:8080/
+        - http://10.10.10.7:4533/ping
+        - http://10.10.10.10:81/api/
+        - http://10.10.10.11/admin/
+        - http://10.10.10.13:2283/api/server/ping
+        - http://10.10.10.14:9090/-/ready
+        - http://10.10.10.14:3000/api/health
+        - http://10.10.10.14:3100/ready
+        - http://10.10.10.14:3200/ready
+        - http://10.10.10.14:8090/
+        - http://10.10.10.15:8096/health
+        - http://10.10.10.16/
+      register: probe
+      until: probe is succeeded
+      retries: 12
+      delay: 5
+      check_mode: false

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/ansible"
+export ANSIBLE_PIPELINING=True
+exec ansible-playbook playbooks/update.yml "$@"
