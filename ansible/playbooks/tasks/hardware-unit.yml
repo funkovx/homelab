@@ -1,0 +1,32 @@
+---
+- name: Create the drop-in directory
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ hw.item.unit }}.service.d"
+    state: directory
+    mode: "0755"
+
+- name: Avoid loading unavailable hardware in guests
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ hw.item.unit }}.service.d/40-homelab.conf"
+    mode: "0644"
+    content: |
+      [Unit]
+      {{ hw.item.condition }}
+  register: hardware_dropin
+
+# Not a handler: the reload has to happen before the failed state is cleared
+- name: Reload service definitions # noqa: no-handler
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: hardware_dropin.changed
+
+- name: Clear past boot failures for skipped units
+  ansible.builtin.shell: |
+    if [ "{{ hw.item.unit }}" = openipmi ] && ls /dev/ipmi* >/dev/null 2>&1; then exit 0; fi
+    if [ "{{ hw.item.unit }}" = nvmf-autoconnect ] && ! systemd-detect-virt -cq; then exit 0; fi
+    if systemctl is-failed --quiet {{ hw.item.unit }}.service; then
+      systemctl reset-failed {{ hw.item.unit }}.service
+      echo reset
+    fi
+  register: reset_result
+  changed_when: "'reset' in reset_result.stdout"

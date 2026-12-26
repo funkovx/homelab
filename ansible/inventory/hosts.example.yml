@@ -2,12 +2,14 @@
 all:
   vars:
     timezone: Europe/Moscow
-    loki_url: http://192.168.10.14:3100/loki/api/v1/push
+    monitoring_address: 10.10.10.14
+    loki_url: "http://{{ monitoring_address }}:3100/loki/api/v1/push"
+    otel_endpoint: "http://{{ monitoring_address }}:4318"
   children:
     proxmox:
       hosts:
         pve:
-          ansible_host: 192.168.10.2
+          ansible_host: 10.10.10.2
           ansible_user: root
 
     lxc:
@@ -15,26 +17,29 @@ all:
         ansible_user: root
       hosts:
         glance:
-          ansible_host: 192.168.10.3
+          ansible_host: 10.10.10.3
           compose_projects: [glance]
         tailscale-router:
-          ansible_host: 192.168.10.4
+          ansible_host: 10.10.10.4
         smb:
-          ansible_host: 192.168.10.6
+          ansible_host: 10.10.10.6
         navidrome:
-          ansible_host: 192.168.10.7
+          ansible_host: 10.10.10.7
+        npm:
+          ansible_host: 10.10.10.10
+          compose_projects: [npm]
         pihole:
-          ansible_host: 192.168.10.11
+          ansible_host: 10.10.10.11
         immich:
-          ansible_host: 192.168.10.13
+          ansible_host: 10.10.10.13
           compose_projects: [immich]
           compose_files: {immich: [compose.yml, compose.vaapi.yml]}
         jellyfin:
-          ansible_host: 192.168.10.15
+          ansible_host: 10.10.10.15
           compose_projects: [jellyfin]
           compose_files: {jellyfin: [compose.yml, compose.vaapi.yml]}
         monitoring:
-          ansible_host: 192.168.10.14
+          ansible_host: "{{ monitoring_address }}"
           compose_projects: [monitoring, beszel]
 
     # Machines outside the lab, reached over Tailscale
@@ -49,6 +54,7 @@ all:
     # Guests that run Docker
     docker_hosts:
       hosts:
+        npm:
         glance:
         immich:
         jellyfin:

@@ -3,8 +3,12 @@
 # brings them up. The real .env must already exist next to compose.yml.
 - name: Deploy Docker stacks
   hosts: docker_hosts
+  serial: "{{ 6 if ansible_check_mode else 1 }}"
+  any_errors_fatal: true
+  gather_facts: false
   vars:
     stacks_root: /opt/homelab
+    local_state_names: [postgres, data, letsencrypt, beszel_data, cache, config, .env.local]
   tasks:
     # The copy below takes the whole folder, so a local .env (git-ignored, often
     # just a copy of .env.example) would overwrite the real secrets on the server
@@ -14,6 +18,13 @@
         fail_msg: "Remove stacks/{{ item }}/.env on this machine: it would replace the server's .env"
         quiet: true
       loop: "{{ compose_projects | default([]) }}"
+
+    - name: Refuse local Docker state or secrets in a deployment tree
+      ansible.builtin.assert:
+        that:
+          - not ((playbook_dir ~ '/../../stacks/' ~ item.0 ~ '/' ~ item.1) is exists)
+        quiet: true
+      loop: "{{ (compose_projects | default([])) | product(local_state_names) | list }}"
 
     - name: Copy stack files
       register: stack_files
@@ -48,7 +59,7 @@
         project_src: "{{ stacks_root }}/{{ item }}"
         files: "{{ (compose_files | default({}))[item] | default(omit) }}"
         state: present
-        pull: missing
+        pull: "{{ stack_pull | default('missing') }}"
       loop: "{{ compose_projects | default([]) }}"
 
     # Config files are bind-mounted, so compose does not notice when they change
@@ -62,3 +73,26 @@
       loop_control:
         label: "{{ item.item }}"
       when: item.changed
+
+    - name: Detect the local router collector
+      ansible.builtin.stat:
+        path: /opt/homelab-metrics/collector.py
+      register: router_collector
+      when: "'monitoring' in (compose_projects | default([]))"
+
+    - name: Install monitoring archive units
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ stacks_root }}/monitoring/archive/monitoring-archive.{{ item }}"
+        dest: "/etc/systemd/system/monitoring-archive.{{ item }}"
+        mode: "0644"
+      loop: [service, timer]
+      when: "'monitoring' in (compose_projects | default([])) and router_collector.stat.exists"
+
+    - name: Enable the monitoring archive timer
+      ansible.builtin.systemd_service:
+        name: monitoring-archive.timer
+        daemon_reload: true
+        enabled: true
+        state: started
+      when: "'monitoring' in (compose_projects | default([])) and router_collector.stat.exists"
